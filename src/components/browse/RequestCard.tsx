@@ -2,13 +2,14 @@ import Link from "next/link";
 import Button from "../common/Button";
 import Card from "../common/Card";
 type RequestCardProps = {
-  id: number;
+  id: string | number;
   title: string;
   location: string;
   raised: number;
   goal: number;
   daysLeft: string;
   image: string;
+  isFoodDonation?: boolean;
 };
 
 export default function RequestCard({
@@ -20,7 +21,7 @@ export default function RequestCard({
   daysLeft,
   image,
 }: RequestCardProps) {
-  const progress = (raised / goal) * 100;
+  const progress = goal > 0 ? Math.min(100, (raised / goal) * 100) : 0;
   return (
     <Card className="overflow-hidden transition-all duration-300">
 
@@ -88,9 +89,11 @@ export default function RequestCard({
           {/* Buttons */}
           <div className="mt-6 flex flex-col sm:flex-row gap-3">
 
-            <Button variant="primary">
-              Support Now
-            </Button>
+            <Link href={`/donate?requestId=${id}`}>
+              <Button variant="primary">
+                Support Now
+              </Button>
+            </Link>
 
             <Link
               href={`/request/${id}`}

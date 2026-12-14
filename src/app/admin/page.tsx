@@ -1,6 +1,5 @@
 import Link from "next/link";
 import {
-	LayoutDashboard,
 	FileCheck,
 	Users,
 	IndianRupee,
@@ -9,14 +8,31 @@ import {
 	ClipboardList,
 	Clock3,
 	ArrowRight,
+	Mail,
 } from "lucide-react";
+import { prisma } from "@/lib/prisma";
+import { formatCompactINR } from "@/lib/format";
 
-export default function AdminDashboardPage() {
+export const dynamic = "force-dynamic";
+
+export default async function AdminDashboardPage() {
+	const [totalRequests, pendingRequests, donationAgg, totalUsers] =
+		await Promise.all([
+			prisma.helpRequest.count(),
+			prisma.helpRequest.count({ where: { status: "PENDING" } }),
+			prisma.donation.aggregate({
+				where: { status: "SUCCESS" },
+				_sum: { amount: true },
+			}),
+			prisma.user.count(),
+		]);
+
+	const totalDonations = Number(donationAgg._sum.amount ?? 0);
+
 	return (
 		<main className="min-h-screen bg-[#F8FAFC] py-10 px-4">
 			<div className="max-w-7xl mx-auto">
 				{/* Header */}
-
 				<div className="flex items-center justify-between">
 					<div>
 						<h1 className="text-4xl font-bold text-[#0F172A]">
@@ -30,7 +46,6 @@ export default function AdminDashboardPage() {
 				</div>
 
 				{/* Statistics */}
-
 				<div className="grid lg:grid-cols-4 gap-6 mt-10">
 					<div className="bg-white rounded-3xl border p-6 shadow-sm">
 						<div className="w-14 h-14 rounded-2xl bg-blue-50 flex items-center justify-center">
@@ -39,7 +54,9 @@ export default function AdminDashboardPage() {
 
 						<p className="mt-5 text-gray-500">Total Requests</p>
 
-						<h2 className="mt-2 text-4xl font-bold text-[#0F172A]">248</h2>
+						<h2 className="mt-2 text-4xl font-bold text-[#0F172A]">
+							{totalRequests.toLocaleString("en-IN")}
+						</h2>
 					</div>
 
 					<div className="bg-white rounded-3xl border p-6 shadow-sm">
@@ -49,7 +66,9 @@ export default function AdminDashboardPage() {
 
 						<p className="mt-5 text-gray-500">Pending Verification</p>
 
-						<h2 className="mt-2 text-4xl font-bold text-[#0F172A]">18</h2>
+						<h2 className="mt-2 text-4xl font-bold text-[#0F172A]">
+							{pendingRequests.toLocaleString("en-IN")}
+						</h2>
 					</div>
 
 					<div className="bg-white rounded-3xl border p-6 shadow-sm">
@@ -59,7 +78,9 @@ export default function AdminDashboardPage() {
 
 						<p className="mt-5 text-gray-500">Total Donations</p>
 
-						<h2 className="mt-2 text-4xl font-bold text-[#0F172A]">₹18.5L</h2>
+						<h2 className="mt-2 text-4xl font-bold text-[#0F172A]">
+							{formatCompactINR(totalDonations)}
+						</h2>
 					</div>
 
 					<div className="bg-white rounded-3xl border p-6 shadow-sm">
@@ -69,12 +90,13 @@ export default function AdminDashboardPage() {
 
 						<p className="mt-5 text-gray-500">Registered Users</p>
 
-						<h2 className="mt-2 text-4xl font-bold text-[#0F172A]">2,154</h2>
+						<h2 className="mt-2 text-4xl font-bold text-[#0F172A]">
+							{totalUsers.toLocaleString("en-IN")}
+						</h2>
 					</div>
 				</div>
 
 				{/* Quick Actions */}
-
 				<section className="mt-14">
 					<h2 className="text-3xl font-bold text-[#0F172A]">Quick Actions</h2>
 
@@ -178,17 +200,17 @@ export default function AdminDashboardPage() {
 						</Link>
 
 						<Link
-							href="/admin"
+							href="/admin/contact-messages"
 							className="bg-white border rounded-3xl p-7 shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all"
 						>
-							<LayoutDashboard className="text-indigo-600" size={34} />
+							<Mail className="text-indigo-600" size={34} />
 
 							<h3 className="mt-6 text-xl font-semibold text-[#0F172A]">
-								Dashboard Overview
+								Contact Messages
 							</h3>
 
 							<p className="mt-3 text-gray-500">
-								Monitor overall platform activity.
+								Review and reply to support inquiries.
 							</p>
 
 							<div className="mt-8 flex items-center gap-2 text-blue-600">

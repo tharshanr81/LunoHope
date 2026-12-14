@@ -49,11 +49,11 @@ export default function SignupPage() {
 				email: email.trim().toLowerCase(),
 				password,
 				options: {
-					emailRedirectTo: `${window.location.origin}/login`,
+					emailRedirectTo: `${window.location.origin}/auth/callback`,
 					data: {
 						full_name: fullName.trim(),
 						phone: phone.trim(),
-						role,
+						role: role === "donor" ? "DONOR" : "REQUESTER",
 					},
 				},
 			});
@@ -64,6 +64,9 @@ export default function SignupPage() {
 			}
 
 			if (data.user) {
+				if (data.session) {
+					await fetch("/api/auth/sync", { method: "POST" });
+				}
 				setSuccess(
 					data.session
 						? "Your account has been created successfully. You can now log in."
@@ -152,8 +155,8 @@ export default function SignupPage() {
 							Account Type
 						</label>
 
-						<div className="grid grid-cols-3 gap-3">
-							{(["donor", "requester", "volunteer"] as const).map(
+						<div className="grid grid-cols-2 gap-3">
+							{(["donor", "requester"] as const).map(
 								(accountRole) => (
 									<button
 										key={accountRole}

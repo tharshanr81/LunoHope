@@ -36,7 +36,22 @@ export default function LoginPage() {
 				return;
 			}
 
-			router.push("/dashboard");
+			const syncRes = await fetch("/api/auth/sync", { method: "POST" });
+			const syncData = await syncRes.json().catch(() => ({}));
+
+			if (!syncRes.ok) {
+				setError(syncData.error || "Unable to load your account profile.");
+				return;
+			}
+
+			const params = new URLSearchParams(window.location.search);
+			const nextParam = params.get("next");
+			const safeNext =
+				nextParam && nextParam.startsWith("/") && !nextParam.startsWith("//")
+					? nextParam
+					: null;
+
+			router.push(safeNext || syncData.redirectTo || "/dashboard");
 			router.refresh();
 		} catch {
 			setError("Something went wrong. Please try again.");
@@ -132,7 +147,7 @@ export default function LoginPage() {
 					</button>
 
 					<p className="text-center text-gray-600">
-						Don't have an account?{" "}
+						Don&apos;t have an account?{" "}
 						<Link
 							href="/signup"
 							className="text-blue-600 font-medium hover:underline"
