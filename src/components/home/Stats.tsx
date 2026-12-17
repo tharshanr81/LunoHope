@@ -1,4 +1,16 @@
-export default function Stats() {
+import { formatCompactINR } from "@/lib/format";
+
+type StatsProps = {
+  livesHelped?: number;
+  totalRaised?: number;
+  verifiedRate?: number;
+};
+
+export default function Stats({
+  livesHelped = 0,
+  totalRaised = 0,
+  verifiedRate = 0,
+}: StatsProps) {
   return (
     <section className="px-4 sm:px-6 md:px-10 pb-16 md:pb-20">
 
@@ -7,7 +19,7 @@ export default function Stats() {
         {/* Card 1 */}
         <div className="bg-white p-6 md:p-8 rounded-2xl shadow-sm text-center hover:shadow-lg transition">
           <h3 className="text-2xl md:text-3xl font-bold text-blue-600">
-            1,284+
+            {livesHelped.toLocaleString("en-IN")}
           </h3>
 
           <p className="text-gray-500 mt-2 text-sm md:text-base">
@@ -18,7 +30,7 @@ export default function Stats() {
         {/* Card 2 */}
         <div className="bg-white p-6 md:p-8 rounded-2xl shadow-sm text-center hover:shadow-lg transition">
           <h3 className="text-2xl md:text-3xl font-bold text-green-600">
-            ₹24 Lakhs
+            {formatCompactINR(totalRaised)}
           </h3>
 
           <p className="text-gray-500 mt-2 text-sm md:text-base">
@@ -29,7 +41,7 @@ export default function Stats() {
         {/* Card 3 */}
         <div className="bg-white p-6 md:p-8 rounded-2xl shadow-sm text-center hover:shadow-lg transition sm:col-span-2 lg:col-span-1">
           <h3 className="text-2xl md:text-3xl font-bold text-red-500">
-            96%
+            {verifiedRate}%
           </h3>
 
           <p className="text-gray-500 mt-2 text-sm md:text-base">

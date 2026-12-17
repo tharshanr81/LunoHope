@@ -1,6 +1,19 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+const PROTECTED_PREFIXES = [
+	"/dashboard",
+	"/request-help",
+	"/donor-dashboard",
+	"/my-donations",
+	"/donation-receipt",
+	"/saved-requests",
+	"/notifications",
+	"/profile",
+	"/settings",
+	"/admin",
+];
+
 export async function updateSession(request: NextRequest) {
 	let response = NextResponse.next({ request });
 
@@ -27,8 +40,21 @@ export async function updateSession(request: NextRequest) {
 		},
 	);
 
-	// Refresh and validate the authentication session when needed.
-	await supabase.auth.getClaims();
+	// Refresh and validate the authentication session
+	const {
+		data: { user },
+	} = await supabase.auth.getUser();
+
+	const pathname = request.nextUrl.pathname;
+	const isProtected = PROTECTED_PREFIXES.some(
+		(prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+	);
+
+	if (isProtected && !user) {
+		const loginUrl = new URL("/login", request.url);
+		loginUrl.searchParams.set("next", pathname);
+		return NextResponse.redirect(loginUrl);
+	}
 
 	return response;
 }

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import heroImage from "@/assets/images/hero_help.jpg";
 import Button from "@/components/common/Button";
 
@@ -33,9 +34,13 @@ export default function Hero() {
         {/* Buttons */}
         <div className="mt-10 flex flex-col sm:flex-row justify-center gap-10">
 
-          <Button variant="primary">Donate Now</Button>
+          <Link href="/browse">
+            <Button variant="primary">Donate Now</Button>
+          </Link>
 
-          <Button variant="secondary">Request Help</Button>
+          <Link href="/request-help">
+            <Button variant="secondary">Request Help</Button>
+          </Link>
 
         </div>
 
